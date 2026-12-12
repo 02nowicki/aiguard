@@ -34,6 +34,12 @@ _UNTRUSTED = (
 )
 _EXPRESSION = re.compile(r"\$\{\{\s*([^}]+?)\s*\}\}")
 _YAMLLINT = re.compile(r"^(.*):(\d+):(\d+): \[(error|warning)\] (.*)$")
+_USES_ACTION_RE = re.compile(r"^\s*(?:-\s*)?uses\s*:\s*['\"]?([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)@([^\s#'\"]+)['\"]?")
+_MUTABLE_ACTION_REFS = frozenset({"main", "master", "head", "dev", "develop", "latest"})
+_PR_TARGET_TRIGGER_RE = re.compile(r"(?m)^(?:\s*on\s*:\s*(?:\[[^\]]*\b)?pull_request_target\b|\s+pull_request_target\s*:|\s*-\s*pull_request_target\b)")
+_UNTRUSTED_CHECKOUT_REF_RE = re.compile(
+    r"^\s*ref\s*:\s*['\"]?\$\{\{\s*(?:github\.event\.pull_request\.head\.(?:sha|ref)|github\.head_ref)\s*\}\}['\"]?"
+)
 
 
 def _relative(root: Path, path: str | Path) -> str:
@@ -105,12 +111,16 @@ class IacDevopsStackRunner(StackRunner):
 
     def _guard_workflows(self, root: Path, policy: EffectivePolicy, files: list[Path]) -> RunnerOutput:
         out = RunnerOutput()
+        if files:
+            out.executed.append("iac_gha_guard")
         fix_hint = "Pass untrusted event fields through an env: variable and quote \"$ENV_VAR\" in shell scripts instead of interpolating ${{ ... }} directly inside run:."
         for workflow in files:
             if workflow.suffix.lower() not in _YAML_SUFFIXES or not workflow.is_file():
                 continue
             rel = _relative(root, workflow)
-            lines = workflow.read_text(encoding="utf-8").splitlines()
+            raw_text = workflow.read_text(encoding="utf-8")
+            lines = raw_text.splitlines()
+            uses_pr_target = bool(_PR_TARGET_TRIGGER_RE.search(raw_text))
             for index, line in enumerate(lines):
                 run_match = re.match(r"^(\s*)(?:-\s*)?run\s*:\s?(.*)$", line)
                 if run_match:
@@ -138,6 +148,34 @@ class IacDevopsStackRunner(StackRunner):
                                 )
                 if re.match(r"^\s*permissions\s*:\s*write-all\s*$", line, re.IGNORECASE) and not _exception_active(policy, "IAC-GHA-002", rel):
                     out.findings.append(Finding(rule_id="IAC-GHA-002", severity=Severity.WARNING, blocking=False, file=rel, line=index + 1, message="Workflow grants write-all permissions.", fix_hint="Declare only the minimum required GitHub token permissions.", tool="aiguard"))
+
+                uses_match = _USES_ACTION_RE.match(line)
+                if uses_match and uses_match.group(2).lower() in _MUTABLE_ACTION_REFS and not _exception_active(policy, "IAC-GHA-003", rel):
+                    action_ref = f"{uses_match.group(1)}@{uses_match.group(2)}"
+                    out.findings.append(
+                        Finding(
+                            rule_id="IAC-GHA-003",
+                            severity=Severity.ERROR,
+                            file=rel,
+                            line=index + 1,
+                            message=f"GitHub Action pinned to mutable branch/tag '{action_ref}'.",
+                            fix_hint="Pin third-party actions to a version tag (e.g. `@v7`) or immutable commit SHA.",
+                            tool="aiguard",
+                        )
+                    )
+
+                if uses_pr_target and _UNTRUSTED_CHECKOUT_REF_RE.match(line) and not _exception_active(policy, "IAC-GHA-004", rel):
+                    out.findings.append(
+                        Finding(
+                            rule_id="IAC-GHA-004",
+                            severity=Severity.BLOCKER,
+                            file=rel,
+                            line=index + 1,
+                            message="Dangerous `pull_request_target` workflow checks out untrusted PR head code (pwn-request risk).",
+                            fix_hint="Use `pull_request` instead of `pull_request_target`, or avoid checking out untrusted PR head code with privileged tokens.",
+                            tool="aiguard",
+                        )
+                    )
         return out
 
     def _run_actionlint(self, root: Path, policy: EffectivePolicy, files: list[Path], out: RunnerOutput, timeout: float) -> None:

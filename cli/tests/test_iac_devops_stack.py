@@ -133,3 +133,48 @@ def test_missing_tools_are_skipped(tmp_path: Path, monkeypatch) -> None:
     assert any("actionlint" in item for item in result.skipped)
     assert any("trivy" in item for item in result.skipped)
 
+
+def test_mutable_action_refs_and_pwn_request_detection(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr("aiguard.runners.stacks.iac_devops_stack.find_executable", lambda names: None)
+    bad_wf = _workflow(
+        tmp_path,
+        """name: Unsafe PR Target
+on:
+  pull_request_target:
+    types: [opened]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: some-org/risky-action@main
+""",
+        name="unsafe.yml",
+    )
+    safe_wf = _workflow(
+        tmp_path,
+        """name: Safe PR
+on: pull_request
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+""",
+        name="safe.yml",
+    )
+    result = IacDevopsStackRunner().run_tier0(tmp_path, _policy(), [bad_wf, safe_wf])
+    assert "iac_gha_guard" in result.executed
+    bad_ids = {f.rule_id for f in result.findings if f.file.endswith("unsafe.yml")}
+    assert "IAC-GHA-003" in bad_ids
+    assert "IAC-GHA-004" in bad_ids
+    assert not any(f.file.endswith("/safe.yml") for f in result.findings)
+
+
