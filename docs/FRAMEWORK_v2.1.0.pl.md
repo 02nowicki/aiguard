@@ -74,7 +74,11 @@ agent-quality-framework/
 │       ├── rust.yaml
 │       ├── web.yaml
 │       ├── kotlin-android.yaml
-│       └── docker-shell.yaml
+│       ├── docker-shell.yaml
+│       ├── ai-harness.yaml
+│       ├── sql-db.yaml
+│       ├── iac-devops.yaml
+│       └── docs-i18n.yaml
 ├── rulesets/                         # Reużywalne presety konfiguracji i własne reguły
 │   ├── ruff/base.toml
 │   ├── gitleaks/gitleaks.toml
@@ -257,13 +261,24 @@ Wszystkie 3 środowiska wołają dokładnie tę samą komendę CLI `aiguard hook
 
 ---
 
-### 5.5. Profil Cross-Cutting — Windows / Docker / WSL / Higiena Kodu AI
+### 5.5. Profile przekrojowe — Shell/Docker, AI Harness, SQL/PostGIS, IaC/DevOps i Docs/i18n
 
-Dopinany automatycznie tam, gdzie występują odpowiednie pliki:
-- **PowerShell (`.ps1`):** `PSScriptAnalyzer` (`AvoidUsingPlainTextForPassword`, `UsePSCredentialType`, `AvoidUsingInvokeExpression`, `AvoidUsingConvertToSecureStringWithPlainText`).
-- **Bash / Shell (`.sh`, WSL):** `ShellCheck` (ze szczególnym rygorem na `SC2086`, `SC2046`, zakaz `eval`).
-- **Docker (`Dockerfile`, `docker-compose.yml`):** `Hadolint` + `Trivy config/image` (brak `latest`, brak uruchamiania jako `root`, brak sekretów w `ENV`/`ARG`).
-- **Higiena kodu generowanego przez AI:** `jscpd` (kontrola progu kopiuj-wklej w diffie) + limit rozmiaru diffu (*scope guard*).
+Dopinane automatycznie tam, gdzie występują odpowiednie pliki:
+- **`docker-shell` (Windows / Docker / WSL / Higiena Kodu AI):**
+  - **PowerShell (`.ps1`):** `PSScriptAnalyzer` (`AvoidUsingPlainTextForPassword`, `UsePSCredentialType`, `AvoidUsingInvokeExpression`, `AvoidUsingConvertToSecureStringWithPlainText`).
+  - **Bash / Shell (`.sh`, WSL):** `ShellCheck` (ze szczególnym rygorem na `SC2086`, `SC2046`, zakaz `eval`).
+  - **Docker (`Dockerfile`, `docker-compose.yml`):** `Hadolint` + `Trivy config/image` (brak `latest`, brak uruchamiania jako `root`, brak sekretów w `ENV`/`ARG`).
+  - **Higiena kodu generowanego przez AI:** `jscpd` (kontrola progu kopiuj-wklej w diffie) + limit rozmiaru diffu (*scope guard*).
+- **`ai-harness` (Bezpieczeństwo Harnessu Agenta i Promptów):**
+  - Czysto pythonowy audyt w Tier 0 / 1 / 2 obejmujący `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.agents/`, `.codex/`, `.claude/` oraz pliki JSON MCP (`.mcp.json`, `mcp.json`).
+  - Wykrywa ukryte znaki Unicode / bidi (`HARNESS-INJ-001`), pośrednie wstrzyknięcia promptów i eksfiltrację sekretów (`HARNESS-INJ-002`), błędy schematów JSON hooków/MCP (`HARNESS-SCHEMA-001`–`003`) oraz nadmierny rozmiar kontekstu (`HARNESS-CTX-001`).
+- **`sql-db` (SQL, PostgreSQL i PostGIS):**
+  - **Tier 0 / 1 / 2:** `sqlfluff` (`--dialect postgres`), bezpieczne migracje PostgreSQL (`squawk`) oraz wbudowane strażniki offline dla brakujących indeksów przestrzennych PostGIS `GIST`/`SPGIST` (`SQL-GIS-001`) i blokujących migracji (`SQL-MIG-001` — m.in. `CREATE INDEX` bez `CONCURRENTLY`, `DROP COLUMN`, `ALTER COLUMN TYPE`, `ADD COLUMN ... NOT NULL` bez `DEFAULT`).
+- **`iac-devops` (IaC, GitHub Actions i DevOps):**
+  - **Tier 0 / 1:** Wbudowany strażnik wstrzykiwania skryptów w GitHub Actions (`IAC-GHA-001` dla niezaufanej interpolacji `${{ github.event.* }}` w `run:`) oraz ostrzeżenie dla `permissions: write-all` (`IAC-GHA-002`), `actionlint`, `yamllint` i `tflint` (Terraform/OpenTofu).
+  - **Tier 2 (CI):** Dodaje `trivy config` do wykrywania błędnych konfiguracji IaC (`IAC-TRIVY-001`).
+- **`docs-i18n` (Jakość Dokumentacji, Linki i Spójność i18n):**
+  - **Tier 0 / 1 / 2:** `markdownlint-cli2` / `markdownlint` (`DOCS-MD-001`), sprawdzanie uszkodzonych linków `lychee` (`--offline` w Tier 1, pełne URL-e zewnętrzne w Tier 2, `DOCS-LINK-001`) oraz wbudowane przypomnienia o spójności tłumaczeń wielojęzycznych (`DOCS-I18N-001` dla rodzin plików takich jak `README.{pl,pt-BR}.md` czy `docs/*.{en,pl,pt-BR}.md`).
 
 ---
 

@@ -58,7 +58,19 @@ aiguard sync
 
 ## Wbudowane i własne stacki
 
-Wbudowane pluginy stackowe: `python`, `python-gis`, `rust`, `web` (HTML/CSS/JS/TS), `kotlin-android` oraz `docker-shell`.
+Wbudowane pluginy językowe i platformowe (6):
+- `python` — `ruff` (lint/format), `basedpyright`/`pyright`, `pytest`, `import-linter` oraz `vulture`
+- `python-gis` — inwarianty przestrzenne CRS, strażniki AST dla buforów/powierzchni w WGS84 oraz kontrole PostGIS
+- `rust` — `rustfmt`, `cargo clippy`, `cargo nextest`, `cargo-deny`, `cargo-audit` oraz `cargo-machete`
+- `web` — Biome/Oxlint, TypeScript `strict`, ESLint, Stylelint, Markuplint, Vitest, `knip` oraz Playwright
+- `kotlin-android` — `ktlint`, `detekt`, testy architektury Konsist, Android Lint oraz sprawdzenia Gradle
+- `docker-shell` — `PSScriptAnalyzer` (PowerShell), `ShellCheck` (Bash/WSL) oraz `Hadolint` (Dockerfile)
+
+Wbudowane profile przekrojowe (4):
+- `ai-harness` — audyt plików sterujących agenta (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`), wykrywanie ukrytych wstrzyknięć promptów, walidacja schematów JSON hooków/MCP oraz kontrola rozmiaru kontekstu
+- `sql-db` — `sqlfluff` (PostgreSQL/PostGIS), bezpieczne migracje `squawk` oraz wbudowane strażniki indeksów przestrzennych `GIST` i blokujących migracji
+- `iac-devops` — strażniki wstrzykiwania skryptów w GitHub Actions, `actionlint`, `yamllint`, `tflint` (Terraform/OpenTofu) oraz `trivy config`
+- `docs-i18n` — `markdownlint`, wykrywanie uszkodzonych linków `lychee` oraz przypomnienia o spójności tłumaczeń wielojęzycznych (`EN` / `PL` / `PT-BR` itd.)
 
 Potrzebujesz innego języka (Go, PHP, C#, Java, Swift)? Dodaj deklaratywny profil YAML bez pisania kodu Pythona w `<projekt>/.aiguard/profiles/<nazwa>.yaml` lub `policies/profiles/<nazwa>.yaml` — zobacz [docs/examples/go.profile.yaml](docs/examples/go.profile.yaml) lub uruchom `aiguard help custom-stack`.
 

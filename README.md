@@ -58,7 +58,19 @@ aiguard sync
 
 ## Built-in & Custom Stacks
 
-Built-in stack plugins: `python`, `python-gis`, `rust`, `web` (HTML/CSS/JS/TS), `kotlin-android`, and `docker-shell`.
+Built-in language & platform plugins (6):
+- `python` — `ruff` lint/format, `basedpyright`/`pyright`, `pytest`, `import-linter`, and `vulture`
+- `python-gis` — Spatial CRS invariants, WGS84 buffer/area AST guards, and PostGIS checks
+- `rust` — `rustfmt`, `cargo clippy`, `cargo nextest`, `cargo-deny`, `cargo-audit`, and `cargo-machete`
+- `web` — Biome/Oxlint, TypeScript `strict`, ESLint, Stylelint, Markuplint, Vitest, `knip`, and Playwright
+- `kotlin-android` — `ktlint`, `detekt`, Konsist architecture tests, Android Lint, and Gradle checks
+- `docker-shell` — `PSScriptAnalyzer` (PowerShell), `ShellCheck` (Bash/WSL), and `Hadolint` (Dockerfile)
+
+Built-in cross-cutting profiles (4):
+- `ai-harness` — Audits agent steering files (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`), indirect prompt injection, hook/MCP JSON schemas, and context size
+- `sql-db` — `sqlfluff` (PostgreSQL/PostGIS), `squawk` safe migrations, and built-in PostGIS `GIST` spatial index & blocking migration guards
+- `iac-devops` — GitHub Actions script-injection guards, `actionlint`, `yamllint`, `tflint` (Terraform/OpenTofu), and `trivy config`
+- `docs-i18n` — `markdownlint`, `lychee` broken link detection, and multilingual translation parity reminders (`EN` / `PL` / `PT-BR`, etc.)
 
 Need another language (Go, PHP, C#, Java, Swift)? Add a zero-code declarative YAML profile in `<project>/.aiguard/profiles/<name>.yaml` or `policies/profiles/<name>.yaml` — see [docs/examples/go.profile.yaml](docs/examples/go.profile.yaml) or run `aiguard help custom-stack`.
 

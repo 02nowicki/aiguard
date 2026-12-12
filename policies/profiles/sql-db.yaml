@@ -1,0 +1,20 @@
+# Profile: Cross-Cutting SQL, PostgreSQL & PostGIS
+name: sql-db
+description: "SQLFluff (PostgreSQL/PostGIS), squawk safe PostgreSQL migrations, and built-in GIST spatial index guard"
+
+tiers:
+  tier0_post_edit:
+    - "file_secrets"
+    - "sql_static"
+    - "sqlfluff"
+  tier1_stop_and_commit:
+    - "ratchet_guard"
+    - "sql_static"
+    - "sqlfluff"
+    - "squawk"
+  tier2_ci:
+    - "ratchet_guard"
+    - "sql_static"
+    - "sqlfluff"
+    - "squawk"
+    - "gitleaks"
