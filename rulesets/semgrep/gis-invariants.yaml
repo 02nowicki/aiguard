@@ -1,0 +1,31 @@
+rules:
+  - id: aiguard-gis-geodataframe-missing-crs
+    languages: [python]
+    severity: ERROR
+    message: "GeoDataFrame constructed without explicit `crs=` parameter. Always specify CRS explicitly."
+    patterns:
+      - pattern-either:
+          - pattern: geopandas.GeoDataFrame(...)
+          - pattern: gpd.GeoDataFrame(...)
+          - pattern: GeoDataFrame(...)
+      - pattern-not: geopandas.GeoDataFrame(..., crs=$CRS, ...)
+      - pattern-not: gpd.GeoDataFrame(..., crs=$CRS, ...)
+      - pattern-not: GeoDataFrame(..., crs=$CRS, ...)
+
+  - id: aiguard-gis-buffer-in-wgs84
+    languages: [python]
+    severity: ERROR
+    message: "buffer() invoked on GeoDataFrame/GeoSeries projected to EPSG:4326 (degrees instead of meters)."
+    pattern-either:
+      - pattern: $GDF.to_crs("EPSG:4326").buffer(...)
+      - pattern: $GDF.to_crs(epsg=4326).buffer(...)
+      - pattern: $GDF.to_crs(4326).buffer(...)
+
+  - id: aiguard-gis-area-in-wgs84
+    languages: [python]
+    severity: ERROR
+    message: "area computed directly in geographic CRS EPSG:4326. Reproject to a projected metric CRS first."
+    pattern-either:
+      - pattern: $GDF.to_crs("EPSG:4326").area
+      - pattern: $GDF.to_crs(epsg=4326).area
+      - pattern: $GDF.to_crs(4326).area

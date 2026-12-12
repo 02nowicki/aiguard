@@ -1,0 +1,33 @@
+# Layer 1: Global Non-Negotiable Policy
+# Target projects CANNOT weaken these controls; they may only tighten or add audited, expiring exceptions.
+version: 2
+
+agent:
+  max_repair_attempts: 4
+  escalate_on_limit: true
+  max_diff_lines_warning: 600
+
+anti_tampering:
+  protected_paths:
+    - "AGENT_POLICY.yaml"
+    - ".agents/hooks.json"
+    - ".codex/hooks.json"
+    - ".claude/settings.json"
+    - "lefthook.yml"
+    - ".gitleaks.toml"
+    - ".github/workflows/**"
+  forbid_new_suppressions: true
+  forbid_test_deletion: true
+  require_dependency_approval: true
+
+security:
+  secrets_scan: required
+  sast_scan: required
+  sca_scan: required
+  unsafe_commands: deny
+  network_access: restricted
+
+telemetry:
+  enabled: true
+  output_path: ".aiguard/telemetry.jsonl"
+  redact_secrets: true

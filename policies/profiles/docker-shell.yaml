@@ -1,0 +1,17 @@
+# Profile: Cross-Cutting Windows PowerShell, WSL Shell & Docker
+name: docker-shell
+description: "PSScriptAnalyzer, ShellCheck, Hadolint, and Trivy container/IaC checks"
+
+tiers:
+  tier0_post_edit:
+    - "file_secrets"
+    - "shellcheck"
+    - "psscriptanalyzer"
+  tier1_stop_and_commit:
+    - "ratchet_guard"
+    - "hadolint"
+  tier2_ci:
+    - "ratchet_guard"
+    - "hadolint"
+    - "gitleaks"
+    - "trivy"

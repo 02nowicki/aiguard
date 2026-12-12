@@ -1,0 +1,41 @@
+# Example Custom Declarative Stack Profile (Go)
+# Copy this file into `<project>/.aiguard/profiles/go.yaml` (project-local)
+# or `<hub>/policies/profiles/go.yaml` (shared hub) to add Go without writing Python code.
+
+name: go
+display_name: "Go"
+description: "Go formatting (gofmt), static vet, and unit tests"
+languages: ["Go"]
+file_extensions: [".go"]
+marker_files: ["go.mod"]
+
+tools:
+  - name: go
+    version_cmd: ["go", "version"]
+    purpose: "Go build, vet, and test toolchain"
+    required: true
+  - name: gofmt
+    version_cmd: ["gofmt", "-h"]
+    purpose: "Fast Go formatting check (Tier 0)"
+    required: true
+
+custom_checks:
+  tier0:
+    - id: "GO-FMT-001"
+      tool: "gofmt"
+      cmd: ["gofmt", "-l", "{files}"]
+      expect_empty_stdout: true
+      severity: "WARNING"
+      message: "Go file is not formatted with gofmt"
+      fix_hint: "Run `gofmt -w .` to format modified Go files."
+  tier1:
+    - id: "GO-VET-001"
+      tool: "go"
+      cmd: ["go", "vet", "./..."]
+      severity: "ERROR"
+      fix_hint: "Fix issues reported by `go vet ./...`."
+    - id: "GO-TEST-001"
+      tool: "go"
+      cmd: ["go", "test", "./..."]
+      severity: "ERROR"
+      fix_hint: "Fix failing unit tests reported by `go test ./...`."

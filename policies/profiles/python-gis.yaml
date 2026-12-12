@@ -1,0 +1,12 @@
+# Profile: Python + GIS Spatial Invariants (MVP Priority #1b)
+name: python-gis
+description: "Spatial CRS, geometry validity, and PostGIS invariants on top of Python profile"
+
+tiers:
+  tier0_post_edit:
+    - "gis_static"
+  tier1_stop_and_commit:
+    - "gis_static"
+  tier2_ci:
+    - "gis_static"
+    - "semgrep"

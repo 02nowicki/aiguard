@@ -1,0 +1,28 @@
+# Profile: Python Core (MVP Priority #1)
+name: python
+description: "Python static analysis, typing, testing, and module boundaries"
+
+protected_paths:
+  - ".importlinter"
+
+tiers:
+  tier0_post_edit:
+    - "file_secrets"
+    - "ruff_fast"
+    - "ruff_format"
+  tier1_stop_and_commit:
+    - "ratchet_guard"
+    - "dependency_guard"
+    - "ruff"
+    - "type_check"
+    - "affected_unit_tests"
+    - "architecture"
+  tier2_ci:
+    - "ratchet_guard"
+    - "ruff"
+    - "type_check"
+    - "affected_unit_tests"
+    - "architecture"
+    - "gitleaks"
+    - "semgrep"
+    - "trivy"

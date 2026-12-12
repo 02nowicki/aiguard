@@ -1,0 +1,24 @@
+# Profile: Rust (Priority #2 — Stage 2)
+name: rust
+description: "Rust formatting, clippy deny rules, nextest, cargo-deny and cargo-audit"
+
+protected_paths:
+  - "deny.toml"
+
+tiers:
+  tier0_post_edit:
+    - "file_secrets"
+    - "rustfmt"
+  tier1_stop_and_commit:
+    - "ratchet_guard"
+    - "dependency_guard"
+    - "clippy"
+    - "nextest"
+  tier2_ci:
+    - "ratchet_guard"
+    - "clippy"
+    - "nextest"
+    - "cargo_deny"
+    - "cargo_audit"
+    - "gitleaks"
+    - "trivy"

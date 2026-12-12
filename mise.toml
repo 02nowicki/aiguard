@@ -1,0 +1,10 @@
+# Pinowane wersje narzędzi dla spójności między Windows, WSL, Dockerem i CI
+# Instalacja: https://mise.jdx.dev (opcjonalna, wykorzystywana przez bootstrap)
+
+[tools]
+python = "3.12"
+uv = "latest"
+ruff = "latest"
+lefthook = "latest"
+gitleaks = "latest"
+trivy = "latest"

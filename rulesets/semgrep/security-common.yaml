@@ -1,0 +1,31 @@
+rules:
+  - id: aiguard-py-sql-injection-fstring
+    languages: [python]
+    severity: ERROR
+    message: "Potential SQL injection via formatted string in cursor.execute(). Use parameterized queries."
+    pattern-either:
+      - pattern: $CURSOR.execute(f"...")
+      - pattern: $CURSOR.execute("..." % $X)
+      - pattern: $CURSOR.execute("...".format(...))
+
+  - id: aiguard-py-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "Avoid subprocess with shell=True; pass an argument list instead to prevent command injection."
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+
+  - id: aiguard-py-unsafe-yaml-load
+    languages: [python]
+    severity: ERROR
+    message: "Unsafe yaml.load() without SafeLoader allows arbitrary code execution. Use yaml.safe_load()."
+    patterns:
+      - pattern: yaml.load($DATA)
+      - pattern-not: yaml.load($DATA, Loader=yaml.SafeLoader)
+
+  - id: aiguard-py-unsafe-pickle
+    languages: [python]
+    severity: WARNING
+    message: "Deserializing untrusted data with pickle can execute arbitrary code."
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)

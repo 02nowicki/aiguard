@@ -1,0 +1,11 @@
+title = "AIGuard Gitleaks Baseline"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore example/template placeholder files"
+paths = [
+    '''^\.env\.example$''',
+    '''^.*\.sample$''',
+]

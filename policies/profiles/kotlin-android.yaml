@@ -1,0 +1,24 @@
+# Profile: Kotlin + Gradle / Android Mobile (Priority #4 — Stage 4)
+name: kotlin-android
+description: "ktlint, detekt, Konsist architecture checks, Android Lint, JUnit5/MockK, Paparazzi/Roborazzi"
+
+protected_paths:
+  - "detekt.yml"
+  - "gradle/verification-metadata.xml"
+
+tiers:
+  tier0_post_edit:
+    - "file_secrets"
+    - "ktlint"
+  tier1_stop_and_commit:
+    - "ratchet_guard"
+    - "dependency_guard"
+    - "detekt"
+    - "gradle_unit_tests"
+    - "konsist"
+  tier2_ci:
+    - "ratchet_guard"
+    - "gradle_check"
+    - "android_lint"
+    - "gitleaks"
+    - "trivy"

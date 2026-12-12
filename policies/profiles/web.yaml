@@ -1,0 +1,32 @@
+# Profile: Webdev — HTML, CSS, JS, TypeScript (Priority #3 — Stage 3)
+name: web
+description: "Biome, TypeScript strict, ESLint type-aware, Stylelint, Markuplint, Vitest, knip, Playwright + axe-core"
+
+protected_paths:
+  - "biome.json"
+  - "eslint.config.*"
+  - "tsconfig.json"
+
+tiers:
+  tier0_post_edit:
+    - "file_secrets"
+    - "biome_fast"
+  tier1_stop_and_commit:
+    - "ratchet_guard"
+    - "dependency_guard"
+    - "tsc"
+    - "eslint"
+    - "stylelint"
+    - "markuplint"
+    - "vitest"
+    - "knip"
+    - "dependency_cruiser"
+  tier2_ci:
+    - "ratchet_guard"
+    - "tsc"
+    - "eslint"
+    - "vitest"
+    - "playwright_axe"
+    - "gitleaks"
+    - "semgrep"
+    - "trivy"

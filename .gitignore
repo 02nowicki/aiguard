@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# AIGuard runtime state & local telemetry
+.aiguard/state.json
+.aiguard/telemetry.jsonl
+.aiguard/*.sarif
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
