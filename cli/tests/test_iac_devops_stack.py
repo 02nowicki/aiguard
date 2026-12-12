@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from aiguard.models import EffectivePolicy, PolicyException, Severity
 from aiguard.runners.common import CmdOutput
 from aiguard.runners.stacks.iac_devops_stack import IacDevopsStackRunner
@@ -34,7 +36,10 @@ def test_metadata_and_detection(tmp_path: Path) -> None:
     assert runner.detect(terraform.parent)
 
 
-def test_script_injection_guard_and_safe_env(tmp_path: Path) -> None:
+def test_script_injection_guard_and_safe_env(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr("aiguard.runners.stacks.iac_devops_stack.find_executable", lambda names: None)
     workflow = _workflow(
         tmp_path,
         """name: CI
@@ -63,7 +68,10 @@ jobs:
     assert any(f.rule_id == "IAC-GHA-002" and not f.blocking for f in findings)
 
 
-def test_guard_exception_and_non_workflow_yaml(tmp_path: Path) -> None:
+def test_guard_exception_and_non_workflow_yaml(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr("aiguard.runners.stacks.iac_devops_stack.find_executable", lambda names: None)
     workflow = _workflow(tmp_path, 'jobs:\n  x:\n    steps:\n      - run: echo "${{ github.head_ref }}"\n')
     policy = _policy(PolicyException("IAC-GHA-001", ".github/workflows/ci.yml", "test", "safe"))
     result = IacDevopsStackRunner().run_tier0(tmp_path, policy, [workflow])

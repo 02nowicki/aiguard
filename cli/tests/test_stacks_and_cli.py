@@ -6,12 +6,15 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from aiguard.cli_help import render_help, render_stack_list
 from aiguard.main import cli_main
 from aiguard.models import EffectivePolicy, PolicyException
 from aiguard.policy import is_exception_active, load_effective_policy
 from aiguard.runners.engine import run_tier1
 from aiguard.runners.registry import detect_stacks_for_project, discover_all_runners
+from aiguard.runners.stacks import docs_i18n_stack, iac_devops_stack, sql_db_stack
 from aiguard.runners.stacks.iac_devops_stack import IacDevopsStackRunner
 from aiguard.scaffolder import run_doctor
 
@@ -143,7 +146,9 @@ def test_help_and_doctor_commands(tmp_path: Path) -> None:
     assert cli_main(["help", "web"]) == 0
 
 
-def test_cross_cutting_profiles_policy_help_doctor_and_repo_smoke(tmp_path: Path) -> None:
+def test_cross_cutting_profiles_policy_help_doctor_and_repo_smoke(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     new_profiles = ["ai-harness", "sql-db", "iac-devops", "docs-i18n"]
     repo_root = Path(__file__).resolve().parents[2]
 
@@ -170,7 +175,11 @@ def test_cross_cutting_profiles_policy_help_doctor_and_repo_smoke(tmp_path: Path
     assert "Stack 'iac-devops'" in doc_text
     assert "Stack 'docs-i18n'" in doc_text
 
-    # 4. Running all 4 new runners against repository root yields zero blocking false positives
+    # 4. Running all 4 new built-in runners against repository root yields zero blocking false positives
+    # Isolate from host-installed external binaries (e.g. yamllint/trivy/lychee on CI runners)
+    monkeypatch.setattr(sql_db_stack, "find_executable", lambda _cands: None)
+    monkeypatch.setattr(iac_devops_stack, "find_executable", lambda _cands: None)
+    monkeypatch.setattr(docs_i18n_stack, "find_executable", lambda _cands: None)
     registry = discover_all_runners(project_root=repo_root, hub_dir=repo_root)
     for profile in new_profiles:
         runner = registry[profile]
@@ -184,7 +193,10 @@ def test_cross_cutting_profiles_policy_help_doctor_and_repo_smoke(tmp_path: Path
             assert not blocking, f"Unexpected blocking findings for {profile}: {blocking}"
 
 
-def test_dotfile_exceptions_and_non_workflow_yaml_tier0(tmp_path: Path) -> None:
+def test_dotfile_exceptions_and_non_workflow_yaml_tier0(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(iac_devops_stack, "find_executable", lambda _cands: None)
     # Leading-dot paths must be preserved by is_exception_active
     policy = EffectivePolicy(
         exceptions=[
