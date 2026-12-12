@@ -67,7 +67,7 @@ Built-in language & platform plugins (6):
 - `docker-shell` — `PSScriptAnalyzer` (PowerShell), `ShellCheck` (Bash/WSL), and `Hadolint` (Dockerfile)
 
 Built-in cross-cutting profiles (4):
-- `ai-harness` — Audits agent steering files (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`), indirect prompt injection, hook/MCP JSON schemas, and context size
+- `ai-harness` — Audits steering files & skills (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.cursor/rules`, `copilot-instructions.md`, `SKILL.md`), Unicode/variation-selector smuggling, multi-line & stealth prompt injection, hook command safety, MCP supply-chain security (hardcoded secrets, unpinned `npx`/`uvx`, plaintext HTTP), and context/broken-link hygiene
 - `sql-db` — `sqlfluff` (PostgreSQL/PostGIS), `squawk` safe migrations, and built-in PostGIS `GIST` spatial index & blocking migration guards
 - `iac-devops` — GitHub Actions script-injection guards, `actionlint`, `yamllint`, `tflint` (Terraform/OpenTofu), and `trivy config`
 - `docs-i18n` — `markdownlint`, `lychee` broken link detection, and multilingual translation parity reminders (`EN` / `PL` / `PT-BR`, etc.)

@@ -1,12 +1,23 @@
 name: ai-harness
-description: "AI agent harness and prompt security auditing for steering files, hooks, MCP configuration, and context size"
+description: "AI agent harness, skill, hook, and MCP supply-chain security auditing"
 
 protected_paths:
   - "AGENTS.md"
   - "GEMINI.md"
   - "CLAUDE.md"
+  - ".cursorrules"
+  - ".windsurfrules"
+  - ".clinerules"
+  - ".github/copilot-instructions.md"
+  - ".github/instructions/**"
+  - ".cursor/rules/**"
+  - ".agents/**"
+  - ".agent/**"
+  - ".claude/settings.json"
+  - ".codex/hooks.json"
   - ".mcp.json"
   - "mcp.json"
+  - "mcp_config.json"
 
 tiers:
   tier0_post_edit:
