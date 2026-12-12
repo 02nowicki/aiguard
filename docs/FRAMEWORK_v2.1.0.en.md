@@ -74,7 +74,11 @@ agent-quality-framework/
 │       ├── rust.yaml
 │       ├── web.yaml
 │       ├── kotlin-android.yaml
-│       └── docker-shell.yaml
+│       ├── docker-shell.yaml
+│       ├── ai-harness.yaml
+│       ├── sql-db.yaml
+│       ├── iac-devops.yaml
+│       └── docs-i18n.yaml
 ├── rulesets/                         # Reusable tool presets & custom rules
 │   ├── ruff/base.toml
 │   ├── gitleaks/gitleaks.toml
@@ -257,13 +261,24 @@ Every environment invokes the exact same CLI (`aiguard hook --agent <name> --eve
 
 ---
 
-### 5.5. Cross-Cutting Profile — Windows / Docker / WSL / AI Code Hygiene
+### 5.5. Cross-Cutting Profiles — Shell/Docker, AI Harness, SQL/PostGIS, IaC/DevOps & Docs/i18n
 
 Automatically attached whenever relevant files are present:
-- **PowerShell (`.ps1`):** `PSScriptAnalyzer` (`AvoidUsingPlainTextForPassword`, `UsePSCredentialType`, `AvoidUsingInvokeExpression`, `AvoidUsingConvertToSecureStringWithPlainText`).
-- **Bash / Shell (`.sh`, WSL):** `ShellCheck` (strict on `SC2086`, `SC2046`, no unsafe `eval`).
-- **Docker (`Dockerfile`, `docker-compose.yml`):** `Hadolint` + `Trivy config/image` (no `:latest`, non-root user, no secrets in `ENV`/`ARG`).
-- **AI Code Hygiene:** `jscpd` (copy-paste duplication threshold) + diff size budget (*scope guard*).
+- **`docker-shell` (Windows / Docker / WSL / AI Code Hygiene):**
+  - **PowerShell (`.ps1`):** `PSScriptAnalyzer` (`AvoidUsingPlainTextForPassword`, `UsePSCredentialType`, `AvoidUsingInvokeExpression`, `AvoidUsingConvertToSecureStringWithPlainText`).
+  - **Bash / Shell (`.sh`, WSL):** `ShellCheck` (strict on `SC2086`, `SC2046`, no unsafe `eval`).
+  - **Docker (`Dockerfile`, `docker-compose.yml`):** `Hadolint` + `Trivy config/image` (no `:latest`, non-root user, no secrets in `ENV`/`ARG`).
+  - **AI Code Hygiene:** `jscpd` (copy-paste duplication threshold) + diff size budget (*scope guard*).
+- **`ai-harness` (AI Agent Harness & Prompt Security):**
+  - Pure-Python audit across Tier 0 / 1 / 2 covering `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.agents/`, `.codex/`, `.claude/`, and MCP JSON files (`.mcp.json`, `mcp.json`).
+  - Detects hidden Unicode / bidi spoofing (`HARNESS-INJ-001`), indirect prompt-injection & secret-exfiltration instructions (`HARNESS-INJ-002`), invalid hook/MCP JSON schemas (`HARNESS-SCHEMA-001`–`003`), and oversized context files (`HARNESS-CTX-001`).
+- **`sql-db` (SQL, PostgreSQL & PostGIS):**
+  - **Tier 0 / 1 / 2:** `sqlfluff` (`--dialect postgres`), `squawk` safe PostgreSQL migration checks, and built-in offline guards for missing PostGIS `GIST`/`SPGIST` spatial indexes (`SQL-GIS-001`) and blocking migrations (`SQL-MIG-001` — e.g., `CREATE INDEX` without `CONCURRENTLY`, `DROP COLUMN`, `ALTER COLUMN TYPE`, `ADD COLUMN ... NOT NULL` without `DEFAULT`).
+- **`iac-devops` (IaC, GitHub Actions & DevOps):**
+  - **Tier 0 / 1:** Built-in GitHub Actions script-injection guard (`IAC-GHA-001` for untrusted `${{ github.event.* }}` interpolation inside `run:`) & `write-all` permissions warning (`IAC-GHA-002`), `actionlint`, `yamllint`, and `tflint` (Terraform/OpenTofu).
+  - **Tier 2 (CI):** Adds `trivy config` for IaC misconfigurations (`IAC-TRIVY-001`).
+- **`docs-i18n` (Docs Quality, Link Integrity & Multilingual i18n Parity):**
+  - **Tier 0 / 1 / 2:** `markdownlint-cli2` / `markdownlint` (`DOCS-MD-001`), `lychee` broken link checks (`--offline` in Tier 1, full external URLs in Tier 2, `DOCS-LINK-001`), and built-in multilingual sibling translation parity reminders (`DOCS-I18N-001` for localized families like `README.{pl,pt-BR}.md` or `docs/*.{en,pl,pt-BR}.md`).
 
 ---
 

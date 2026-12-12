@@ -35,7 +35,8 @@ Examples:
   aiguard init                                                   # Auto-detect project stacks
   aiguard init --profiles python,python-gis                      # Python + GIS project
   aiguard init --profiles rust,docker-shell --strictness strict  # Strict Rust project
-  aiguard init --profiles web --agents antigravity,claude-code   # Webdev project""",
+  aiguard init --profiles web --agents antigravity,claude-code   # Webdev project
+  aiguard init --profiles ai-harness,sql-db,iac-devops,docs-i18n # Cross-cutting profiles""",
     "sync": """Command: aiguard sync
 Refresh agent hooks and lefthook.yml from the hub without overwriting AGENT_POLICY.yaml.
 
@@ -270,7 +271,7 @@ Available Stacks ({len(registry)}):
 
 Quick Workflows:
   1. Check project stacks:    aiguard list
-  2. Inspect stack details:   aiguard help python-gis   (or: rust, web, kotlin-android, docker-shell)
+  2. Inspect stack details:   aiguard help python-gis   (or: rust, web, ai-harness, sql-db, iac-devops, docs-i18n)
   3. Verify local tools:      aiguard doctor
   4. Attach to a project:     aiguard init --profiles python,python-gis
   5. Add a custom language:   aiguard help custom-stack

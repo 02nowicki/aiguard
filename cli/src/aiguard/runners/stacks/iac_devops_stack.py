@@ -231,10 +231,11 @@ class IacDevopsStackRunner(StackRunner):
             out.findings.append(Finding(rule_id="IAC-TRIVY-001", severity=Severity.ERROR, file="", message=f"trivy config failed: {(result.stdout or result.stderr).strip()[:350]}", fix_hint="Run `trivy config .` and resolve the high/critical findings.", tool="trivy"))
 
     def run_tier0(self, project_root: Path, policy: EffectivePolicy, target_files: list[Path]) -> RunnerOutput:
-        out = self._guard_workflows(project_root, policy, target_files)
-        timeout = max(1.5, policy.tier0_timeout_ms / 1000 + 2)
         yaml_files = [f for f in target_files if f.is_file() and f.suffix.lower() in _YAML_SUFFIXES]
-        self._run_actionlint(project_root, policy, [f for f in yaml_files if ".github" in f.parts and "workflows" in f.parts], out, timeout)
+        workflow_files = [f for f in yaml_files if ".github" in f.parts and "workflows" in f.parts]
+        out = self._guard_workflows(project_root, policy, workflow_files)
+        timeout = max(1.5, policy.tier0_timeout_ms / 1000 + 2)
+        self._run_actionlint(project_root, policy, workflow_files, out, timeout)
         self._run_yamllint(project_root, policy, yaml_files, out, timeout)
         return out
 

@@ -233,11 +233,19 @@ def load_effective_policy(
     return policy
 
 
+def _normalize_rel_path(path_str: str) -> str:
+    norm = path_str.replace("\\", "/")
+    while norm.startswith("./"):
+        norm = norm[2:]
+    return norm.lstrip("/")
+
+
 def is_exception_active(policy: EffectivePolicy, rule_id: str, rel_path: str) -> bool:
     """Return True if an active, non-expired policy exception covers (rule_id, rel_path)."""
-    norm_path = rel_path.replace("\\", "/").lstrip("./")
+    norm_path = _normalize_rel_path(rel_path)
     for exc in policy.exceptions:
-        if exc.rule_id in (rule_id, "*") and fnmatch(norm_path, exc.path):
+        exc_pattern = _normalize_rel_path(exc.path)
+        if exc.rule_id in (rule_id, "*") and fnmatch(norm_path, exc_pattern):
             return True
     return False
 

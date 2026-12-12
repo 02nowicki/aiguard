@@ -103,7 +103,7 @@ class AiHarnessStackRunner(StackRunner):
             try:
                 text = path.read_text(encoding="utf-8")
             except (OSError, UnicodeError) as exc:
-                finding = self._finding(policy, "HARNESS-SCHEMA-001", Severity.ERROR, rel, f"Unable to read JSON harness file: {exc}")
+                finding = self._finding(policy, "HARNESS-SCHEMA-001", Severity.ERROR, rel, f"Unable to read harness file: {exc}")
                 if finding:
                     out.findings.append(finding)
                 continue
