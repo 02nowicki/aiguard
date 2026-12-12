@@ -2,7 +2,7 @@
 # Instalacja: https://mise.jdx.dev (opcjonalna, wykorzystywana przez bootstrap)
 
 [tools]
-python = "3.12"
+python = "3.14"
 uv = "latest"
 ruff = "latest"
 lefthook = "latest"
