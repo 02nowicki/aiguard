@@ -63,6 +63,7 @@ def get_builtin_runners() -> dict[str, StackRunner]:
     from aiguard.runners.stacks.docker_shell_stack import DockerShellStackRunner
     from aiguard.runners.stacks.docs_i18n_stack import DocsI18nStackRunner
     from aiguard.runners.stacks.gis_stack import PythonGisStackRunner
+    from aiguard.runners.stacks.iac_devops_stack import IacDevopsStackRunner
     from aiguard.runners.stacks.kotlin_stack import KotlinAndroidStackRunner
     from aiguard.runners.stacks.python_stack import PythonStackRunner
     from aiguard.runners.stacks.rust_stack import RustStackRunner
@@ -78,6 +79,7 @@ def get_builtin_runners() -> dict[str, StackRunner]:
         DockerShellStackRunner(),
         AiHarnessStackRunner(),
         SqlDbStackRunner(),
+        IacDevopsStackRunner(),
         DocsI18nStackRunner(),
     ]
     return {r.metadata.name: r for r in runners}
