@@ -1,0 +1,17 @@
+name: ai-harness
+description: "AI agent harness and prompt security auditing for steering files, hooks, MCP configuration, and context size"
+
+protected_paths:
+  - "AGENTS.md"
+  - "GEMINI.md"
+  - "CLAUDE.md"
+  - ".mcp.json"
+  - "mcp.json"
+
+tiers:
+  tier0_post_edit:
+    - "ai_harness_audit"
+  tier1_stop_and_commit:
+    - "ai_harness_audit"
+  tier2_ci:
+    - "ai_harness_audit"

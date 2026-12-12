@@ -59,6 +59,7 @@ def _build_declarative_runner(yaml_path: Path, cfg: dict[str, Any]) -> Declarati
 
 def get_builtin_runners() -> dict[str, StackRunner]:
     """Return all built-in Python stack runners keyed by profile name."""
+    from aiguard.runners.stacks.ai_harness_stack import AiHarnessStackRunner
     from aiguard.runners.stacks.docker_shell_stack import DockerShellStackRunner
     from aiguard.runners.stacks.docs_i18n_stack import DocsI18nStackRunner
     from aiguard.runners.stacks.gis_stack import PythonGisStackRunner
@@ -75,6 +76,7 @@ def get_builtin_runners() -> dict[str, StackRunner]:
         WebStackRunner(),
         KotlinAndroidStackRunner(),
         DockerShellStackRunner(),
+        AiHarnessStackRunner(),
         SqlDbStackRunner(),
         DocsI18nStackRunner(),
     ]
