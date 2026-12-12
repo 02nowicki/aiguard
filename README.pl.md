@@ -67,7 +67,7 @@ Wbudowane pluginy językowe i platformowe (6):
 - `docker-shell` — `PSScriptAnalyzer` (PowerShell), `ShellCheck` (Bash/WSL) oraz `Hadolint` (Dockerfile)
 
 Wbudowane profile przekrojowe (4):
-- `ai-harness` — audyt plików sterujących agenta (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`), wykrywanie ukrytych wstrzyknięć promptów, walidacja schematów JSON hooków/MCP oraz kontrola rozmiaru kontekstu
+- `ai-harness` — audyt plików sterujących i skilli (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.cursor/rules`, `copilot-instructions.md`, `SKILL.md`), wykrywanie przemytu Unicode/variation-selector, wieloliniowych wstrzyknięć i ukrytych instrukcji, bezpieczeństwo komend w hookach, bezpieczeństwo łańcucha dostaw MCP (sekrety, niepinowane `npx`/`uvx`, nieszyfrowane HTTP) oraz higiena kontekstu i linków
 - `sql-db` — `sqlfluff` (PostgreSQL/PostGIS), bezpieczne migracje `squawk` oraz wbudowane strażniki indeksów przestrzennych `GIST` i blokujących migracji
 - `iac-devops` — strażniki wstrzykiwania skryptów w GitHub Actions, `actionlint`, `yamllint`, `tflint` (Terraform/OpenTofu) oraz `trivy config`
 - `docs-i18n` — `markdownlint`, wykrywanie uszkodzonych linków `lychee` oraz przypomnienia o spójności tłumaczeń wielojęzycznych (`EN` / `PL` / `PT-BR` itd.)
