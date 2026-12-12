@@ -1,0 +1,19 @@
+# Profile: Cross-Cutting Documentation Quality, Link Integrity & Multilingual i18n Parity
+name: docs-i18n
+description: "Markdown linting (markdownlint), dead link detection (lychee), and multilingual translation parity reminders"
+
+tiers:
+  tier0_post_edit:
+    - "file_secrets"
+    - "markdownlint"
+  tier1_stop_and_commit:
+    - "ratchet_guard"
+    - "docs_i18n_parity"
+    - "markdownlint"
+    - "lychee_offline"
+  tier2_ci:
+    - "ratchet_guard"
+    - "docs_i18n_parity"
+    - "markdownlint"
+    - "lychee"
+    - "gitleaks"
