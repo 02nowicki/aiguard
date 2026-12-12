@@ -1,0 +1,23 @@
+name: iac-devops
+description: "IaC, GitHub Actions, and DevOps security checks for workflows, YAML, Terraform/OpenTofu, and configuration misconfigurations."
+protected_paths:
+  - .github/workflows/**
+  - .tflint.hcl
+  - .yamllint
+  - .yamllint.yml
+tiers:
+  tier0_post_edit:
+    - "GitHub Actions script-injection guard"
+    - actionlint
+    - yamllint
+  tier1_stop_and_commit:
+    - "GitHub Actions script-injection guard"
+    - actionlint
+    - yamllint
+    - tflint
+  tier2_ci:
+    - "GitHub Actions script-injection guard"
+    - actionlint
+    - yamllint
+    - tflint
+    - "trivy config"
